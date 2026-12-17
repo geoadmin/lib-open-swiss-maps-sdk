@@ -1,5 +1,11 @@
 # Open Swiss Maps SDK
 
+## Version 5.0.0
+- Update [mapscore to 5.0.0](https://github.com/openmobilemaps/maps-core/releases/tag/5.0.0)
+- Update [gps-layer to 5.0.0](https://github.com/openmobilemaps/layer-gps/releases/tag/5.0.0)
+- Update to Kotlin 2.4.21, NDK 30 and C++23
+- Support for macOS builds of the Swift package
+
 ## Version 4.0.0
 - Update [mapscore to 4.0.0](https://github.com/openmobilemaps/maps-core/releases/tag/4.0.0)
 - Update [gps-layer to 4.0.0](https://github.com/openmobilemaps/layer-gps/releases/tag/4.0.0)

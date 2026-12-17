@@ -1,4 +1,3 @@
-import ch.ubique.gradle.preset.utils.readProperty
 import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
 import org.gradle.internal.extensions.core.extra
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -21,18 +20,18 @@ android {
 		consumerProguardFiles("consumer-rules.pro")
 		externalNativeBuild {
 			cmake {
-				arguments += listOf("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
-				cppFlags += "-std=c++17 -frtti -fexceptions -O2"
+				arguments += listOf("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DCMAKE_UNITY_BUILD=" + project.extra["io.openmobilemaps.unityBuild"])
+				cppFlags += "-std=c++23 -frtti -fexceptions -O2"
 			}
 		}
 	}
 
 	buildTypes {
 		getByName("debug") {
-			buildConfigField("String", "VERSION_NAME", "\"${project.readProperty("VERSION_NAME")}\"")
+			buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("VERSION_NAME").getOrElse("unspecified")}\"")
 		}
 		getByName("release") {
-			buildConfigField("String", "VERSION_NAME", "\"${project.readProperty("VERSION_NAME")}\"")
+			buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("VERSION_NAME").getOrElse("unspecified")}\"")
 		}
 	}
 
@@ -81,33 +80,38 @@ android {
 		}
 	}
 
-	// Latest LTS version (as of April 2026)
-	ndkVersion = "27.3.13750724"
+	// Latest LTS version (as of September 2026)
+	ndkVersion = "30.0.16248370"
 }
 
 tasks.withType<KotlinCompile>().configureEach {
 	compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
 }
 
-val copyHeaders by tasks.registering {
-	val headersDir = ".cpp_includes"
-	project.delete(headersDir)
-	project.mkdir(headersDir)
-	val collection = project.files(
+val headersDir = project.file(".cpp_includes")
+headersDir.mkdirs()
+// Collect public C++ headers into .cpp_includes at execution time. The old
+// configuration-time delete + copy rewrote the dir on every Gradle configure
+// (e.g. each IDE/LSP sync), which retriggered file watchers in a loop.
+val copyHeaders by tasks.registering(Sync::class) {
+	val headerSources = project.files(
 		"src/main/cpp",
 		"../bridging/android/jni",
 		"../shared/public",
 		"../shared/src"
 	)
-	project.copy {
-		duplicatesStrategy = DuplicatesStrategy.FAIL
-		from(collection.asFileTree.files)
-		include("**/*.h")
-		into(project.file(headersDir))
-	}
+	duplicatesStrategy = DuplicatesStrategy.FAIL
+	from(headerSources.asFileTree.files)
+	include("**/*.h")
+	into(headersDir)
 }
 
 tasks.named("preBuild") {
+	dependsOn(copyHeaders)
+}
+
+// The published prefab package points at .cpp_includes, so make sure it exists.
+tasks.matching { it.name.startsWith("prefab") }.configureEach {
 	dependsOn(copyHeaders)
 }
 

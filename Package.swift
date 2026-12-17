@@ -5,7 +5,8 @@ import PackageDescription
 let package = Package(
     name: "SwisstopoMapSDK",
     platforms: [
-        .iOS(.v14)
+        .iOS(.v14),
+        .macOS(.v12),
     ],
     products: [
         .library(
@@ -22,8 +23,8 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/openmobilemaps/maps-core", from: "4.0.0"),
-        .package(url: "https://github.com/openmobilemaps/layer-gps.git", from: "4.0.0")
+        .package(url: "https://github.com/openmobilemaps/maps-core", from: "5.0.0"),
+        .package(url: "https://github.com/openmobilemaps/layer-gps.git", from: "5.0.0")
     ],
     targets: [
         .target(
@@ -64,5 +65,5 @@ let package = Package(
             ]
         ),
     ],
-    cxxLanguageStandard: .cxx17
+    cxxLanguageStandard: .cxx2b
 )
