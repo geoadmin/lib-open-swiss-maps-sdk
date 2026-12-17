@@ -39,7 +39,7 @@ class SwisstopoOffscreenMapRenderer(context: Context, coroutineScope: CoroutineS
 		private set
 
 	init {
-		setupMap(coroutineScope, swisstopoMapConfig, true)
+		setupMap(coroutineScope, swisstopoMapConfig, useMSAA = true, is3D = false)
 		createBaseLayer(BASE_LAYER_TYPE_DEFAULT)
 	}
 

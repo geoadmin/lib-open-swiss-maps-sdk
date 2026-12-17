@@ -8,11 +8,11 @@
  *  SPDX-License-Identifier: MPL-2.0
  */
 
+import Foundation
 @_exported import LayerGps
 @_exported import MapCore
 @_exported import MapCoreSharedModule
 @_exported import SwisstopoMapSDKSharedModule
-import UIKit
 
 public class SwisstopoMapView: MCMapView {
     private let loaders: [MCLoaderInterface]
